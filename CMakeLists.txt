@@ -15,6 +15,8 @@ add_executable(translate-nearest main.cpp)
 if(EMSCRIPTEN)
     target_link_options(translate-nearest PRIVATE
         -sALLOW_MEMORY_GROWTH=1
+        -sASYNCIFY
+        "-sEXPORTED_RUNTIME_METHODS=[\"stringToNewUTF8\"]"
         "SHELL:--preload-file ${CMAKE_CURRENT_SOURCE_DIR}/wordlist.txt@wordlist.txt")
     if(WEB_SHELL_FILE)
         target_link_options(translate-nearest PRIVATE --shell-file ${WEB_SHELL_FILE})

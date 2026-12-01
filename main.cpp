@@ -4,6 +4,18 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <cstdlib>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+// A line typed on the page: Module.readLine() of the gallery's shell, or a
+// prompt() dialog without it. Null when the input ends. Free the result.
+EM_ASYNC_JS(char *, webReadLine, (), {
+    var line = Module.readLine ? await Module.readLine() : prompt('');
+    return line === null ? 0 : stringToNewUTF8(line);
+});
+#endif
 
 
 using namespace std;
@@ -66,11 +78,16 @@ int main(int argc, char *argv[]) {
     // auto wordlist = loadWordlist();
     Wordlist wordlist;
 #ifdef __EMSCRIPTEN__
-    // In the browser standard input is a prompt() dialog per line, so each
-    // line is translated as soon as it is read, until the dialog is
-    // cancelled.
-    string line;
-    while (getline(cin, line)) {
+    // In the browser each line is read from the page (Module.readLine of
+    // the gallery's shell, or a prompt() dialog) and translated as soon as
+    // it is read, until the input ends.
+    while (true) {
+        char *text = webReadLine();
+        if (!text) {
+            break;
+        }
+        string line = text;
+        free(text);
         istringstream lineStream(line);
         vector <string> lineWords;
         string word;

@@ -35,9 +35,9 @@ page.
 
 - Native: builds with current gcc and clang and translates arguments and
   standard input.
-- Web: standard input is a `prompt()` dialog per line in the browser, so
-  the web build translates each line as soon as it is entered (until the
-  dialog is cancelled) instead of reading everything first. Not tested in a
-  browser yet. The PHP interface is not part of the web build.
+- Web: each line is read from the page (the input line of the gallery's
+  shell through `Module.readLine()`, or a `prompt()` dialog without it,
+  with Asyncify) and translated as soon as it is entered. The PHP
+  interface is not part of the web build.
 - `translate` in the repository is an old Linux binary from 2017; it is
   not used by the CMake build.
