@@ -3,6 +3,7 @@
 #include "levenshtein_distance.h"
 #include <iostream>
 #include <fstream>
+#include <sstream>
 
 
 using namespace std;
@@ -64,6 +65,25 @@ int main(int argc, char *argv[]) {
 
     // auto wordlist = loadWordlist();
     Wordlist wordlist;
+#ifdef __EMSCRIPTEN__
+    // In the browser standard input is a prompt() dialog per line, so each
+    // line is translated as soon as it is read, until the dialog is
+    // cancelled.
+    string line;
+    while (getline(cin, line)) {
+        istringstream lineStream(line);
+        vector <string> lineWords;
+        string word;
+        while (lineStream >> word) {
+            lineWords.push_back(word);
+        }
+        for (auto w: wordlist.translateSentense(lineWords)) {
+            cout << w << " ";
+        }
+        cout << endl;
+    }
+    return 0;
+#endif
     if (argc < 2) {
         // cout << "please input a word" << endl;
         while (cin && !cin.eof()) {
